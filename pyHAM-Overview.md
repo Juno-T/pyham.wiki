@@ -6,6 +6,7 @@ pyHAM consists of two major parts, the [[core HAM]] and the [[RL library integra
 In this example, a HAM consisted of one machine and one choicepoint to control CartPole environment is shown. The HAM is simply executing the selected action twice.
 
 ### Designing HAM
+A HAM is initialized as a python object while the machines are defined using python function definition. The use of python function definition expands the machines design limitation found in HAM's papers.
 ``` python
 from pyham import HAM
 from gym import spaces
@@ -17,15 +18,16 @@ myham = HAM(representation="onehot")
 my_choice_point = myham.choicepoint("my_binary_choicepoint", spaces.Discrete(2), discount=0.9)
 
 # define and register machine
-def infinite_loop_machine(ham: HAM):
-  while ham.is_alive:
-      action = ham.CALL_choice(my_choice_point)
-      ham.CALL_action(action)
+@myham.machine                                      # Use decorator .machine to register a machine
+def infinite_loop_machine(ham: HAM):                # 1st argument is always ham. Machines can have additional arguments as well.
+  while ham.is_alive:                               # Use while ham.is_alive instead of while True
+      action = ham.CALL_choice(my_choice_point)     # Choice state
+      ham.CALL_action(action)                       # Action state (executing primitive action)
       ham.CALL_action(action)
 ```
 
 ### Creating Wrapped HAM (induced MDP *H•M* in the original paper)
-
+Here I utilize `create_concat_joint_state_env` which is a convenient wrapper function. Conversely, you can use lower level wrapper explained in [[RL library integration]] for more control.
 ```python
 from pyham.wrappers.helpers import create_concat_joint_state_env
 
@@ -45,7 +47,8 @@ wrapped_env = create_concat_joint_state_env(ham,
                                             **kwargs)
 ```
 ### Running wrapped env
-Now you can use `wrapped_env` as if it's a `gym.Env`, i.e. through `reset`, `step` and `render` apis.
-Few caveats:
-* There may be multiple frames in each action execution.
-* Apis for wrapped env of multi-choicepoints HAM will be according to rllib's `MultiAgentEnv` instead of `gym.Env`.
+Now you can use `wrapped_env` as if it's a `gym.Env`, i.e. through `reset`, `step` and `render` apis.  
+
+A Few caveats:
+* There may be multiple frames when calling `render` after each action execution.
+* Apis for wrapped env of multi-choicepoints HAM will be according to [rllib's `MultiAgentEnv`](https://docs.ray.io/en/latest/rllib/rllib-env.html#multi-agent-and-hierarchical) instead of `gym.Env`.
