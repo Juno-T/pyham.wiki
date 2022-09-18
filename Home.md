@@ -1,5 +1,5 @@
 ## Table of Content
 - [[Installation]] 🚧
 - [[pyHAM Overview]]
-  - [[Core HAM]] 🚧
+  - [[Core HAM]]
   - [[RL library integration]] 🚧
