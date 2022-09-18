@@ -3,7 +3,7 @@
 pyHAM consists of two major parts, the [[core HAM]] and the [[RL library integration]].
 
 ## Quick start
-In this example, a HAM consisted of one machine and one choicepoint to control CartPole environment is shown. The HAM is simply executing the selected action twice.
+In this example, a HAM consisted of one machine and one choicepoint to control CartPole environment is shown. The HAM is simply executing the selected action twice. For fully working examples, see [examples folder](https://github.com/Juno-T/pyham/tree/master/examples).
 
 ### Designing HAM
 A HAM is initialized as a python object while the machines are defined using python function definition. The use of python function definition expands the machines design limitation found in HAM's papers.
