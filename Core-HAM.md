@@ -2,7 +2,7 @@ Core HAM is the abstract machine itself which needs to be implemented by the des
 
 This guide will provide higher level understanding of the `pyham` library. The details of each apis can further be found in the docstrings. A few working examples are also provided in the [examples](https://github.com/Juno-T/pyham/tree/master/examples).
 
-## Apis summary
+## APIs summary
 A quick look at the available apis.  
 ### Machine level apis  
 - Special states
@@ -50,5 +50,42 @@ There are a few rules to follow:
 3. **Do not call apis other than machine level apis.** You are allow to use `ham.CALL()`, `ham.CALL_action()`, `ham.CALL_choice()`, `ham.is_alive` and `ham.current_observation`. Method other than these such as `myham.start()` must not be use inside a machine.  
 ⚠️ If you follow naming convention, you will never see something like `myham.CALL()` or `ham.start()`.
 
+There are many examples, you can find them in `*/machines.py` inside [examples folder](https://github.com/Juno-T/pyham/tree/master/examples).
+
 ## Usage
-🚧 
+You can use HAM through *HAM control APIs*.  
+Snippet below is an example of running HAM for 1 episode. This will be the general recipe if you don't use wrappers.
+```python
+
+    env = gym.make("CartPole-v1")
+    initial_obsv = env.reset()
+
+    myham.episodic_reset(initial_obsv)
+    joint_state, reward, done, info = myham.start(your_initial_machine)    # put in the function you have registered.
+
+    cur_cp_name = info["next_choicepoint_name"]
+    cur_joint_state = joint_state[cur_cp_name]
+    cur_discounted_reward = reward[cur_cp_name]
+    
+    while not done and myham.is_alive:
+        cur_obsv = cur_joint_state.s
+        cur_machine_reprs = cur_joint_state.m
+        choice = YOUR_CHOICE_SELECTOR(cur_cp_name, cur_obsv, cur_machine_reprs)
+
+        joint_state, rewards, done, info = myham.step(choice)
+        cur_cp_name = info["next_choicepoint_name"]
+        cur_joint_state = joint_state[cur_cp_name]
+        cur_discounted_reward = reward[cur_cp_name]
+
+        if you_want_to_force_termination:
+            self.myham.terminate()
+            break
+
+    cumulative_reward = info["cumulative_reward"]
+```
+It's almost similar to `gym.Env` api but there are a few differences:
+1. Instead of just env.reset(), HAM needs two methods, `episodic_reset()` and `start()`.
+2. The 4 items tuple is quite diffent. See [docstring](https://github.com/Juno-T/pyham/blob/master/pyham/ham.py#L333) for more details.
+3. Termination condition now depend on both environment's termination and HAM's termination.
+
+You can instead use wrappers to make your life easier. You will need to supply the environment, joint_state processor and a few things to the wrapper. See [[RL library integration]].
